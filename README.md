@@ -12,10 +12,10 @@ Il modulo invia le richieste a Formspree (`https://formspree.io/f/mqppqodz`). L'
 
 ## Pubblicazione
 
-Il workflow `.github/workflows/pubblica.yml` parte a ogni modifica su `main`:
+Il sito è pubblicato da GitHub Pages dal ramo `main` (cartella principale): https://smartfacewebdesign.github.io/studio-cerasa/
 
-1. genera `index.html` con `build.py`;
-2. controlla che il modulo punti all'indirizzo Formspree e che Formspree lo riconosca;
-3. pubblica il sito su GitHub Pages.
+Dopo ogni modifica a `studio-cerasa.html` eseguire `python3 build.py` e salvare anche `index.html`.
 
-Per provare il modulo: **Actions › Pubblica il sito › Run workflow**, spuntando *Invia una richiesta di prova*. Allo studio arriva un'email con oggetto `[PROVA] Modulo contatti Studio Cerasa`.
+Il workflow `.github/workflows/pubblica.yml` (*Controlla il sito*) parte a ogni modifica su `main` e verifica che `index.html` sia aggiornato e che il modulo punti all'indirizzo Formspree riconosciuto da Formspree.
+
+Per provare il modulo: **Actions › Controlla il sito › Run workflow**, spuntando *Invia una richiesta di prova*. Allo studio arriva un'email con oggetto `[PROVA] Modulo contatti Studio Cerasa`.
