@@ -1,0 +1,84 @@
+# Genera index.html, verifica il collegamento a Formspree e pubblica il sito su GitHub Pages.
+# Da Actions › "Pubblica il sito" › Run workflow si può anche inviare una richiesta di prova a Formspree.
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      prova_modulo:
+        description: "Invia una richiesta di prova a Formspree (arriva come email allo studio)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      formspree: ${{ steps.endpoint.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Genera index.html
+        run: |
+          python3 build.py
+          mkdir -p _site
+          cp index.html _site/
+
+      - name: Verifica che il modulo punti a Formspree
+        id: endpoint
+        run: |
+          url=$(python3 -c 'import re; print(re.search(r"FORMSPREE = \"([^\"]+)\"", open("build.py").read()).group(1))')
+          echo "Endpoint: $url"
+          grep -q "<form id=\"contact-form\" action=\"$url\"" _site/index.html || { echo "::error::Il modulo non punta a $url"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Verifica che il modulo Formspree esista
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' "${{ steps.endpoint.outputs.url }}")
+          echo "Risposta di Formspree: $code"
+          if [ "$code" = "404" ]; then echo "::error::Formspree non trova il modulo"; exit 1; fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  prova-modulo:
+    if: github.event_name == 'workflow_dispatch' && inputs.prova_modulo
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invia una richiesta di prova
+        run: |
+          resp=$(curl -s -w '\n%{http_code}' -X POST "${{ needs.build.outputs.formspree }}" \
+            -H 'Accept: application/json' \
+            --form-string 'nome=Prova automatica' \
+            --form-string 'email=prova@example.com' \
+            --form-string 'tipo=Privato / famiglia' \
+            --form-string 'messaggio=Richiesta di prova inviata dal workflow GitHub per verificare il modulo contatti.' \
+            --form-string 'consenso_privacy=sì' \
+            --form-string '_subject=[PROVA] Modulo contatti Studio Cerasa')
+          code=$(echo "$resp" | tail -n1); body=$(echo "$resp" | sed '$d')
+          echo "HTTP $code"; echo "$body"
+          [ "$code" = "200" ] || { echo "::error::Formspree ha rifiutato la richiesta di prova"; exit 1; }
