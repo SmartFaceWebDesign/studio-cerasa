@@ -1,0 +1,522 @@
+<title>Studio Cerasa</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: carta contabile a righe verdi come sfondo dell'apertura, scadenzario vivo a destra; sezioni sobrie su colonna larga 1120px */
+:root {
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --ink: #12241e;
+  --muted: #4d625a;
+  --line: #cfdcd5;
+  --ledger: #dbe8e1;
+  --accent: #1d5a48;
+  --accent-ink: #ffffff;
+  --brass: #9a6f22;
+  --brass-soft: #f4ead6;
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a16; --surface: #16241f; --ink: #e4ede8; --muted: #9db2a9;
+    --line: #2a3d36; --ledger: #1a2b25; --accent: #6fc2a6; --accent-ink: #0b1612;
+    --brass: #d9b36a; --brass-soft: #2c2616; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a16; --surface: #16241f; --ink: #e4ede8; --muted: #9db2a9;
+  --line: #2a3d36; --ledger: #1a2b25; --accent: #6fc2a6; --accent-ink: #0b1612;
+  --brass: #d9b36a; --brass-soft: #2c2616; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 1rem; line-height: 1.6;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bg);
+}
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 500; text-wrap: balance; margin: 0; line-height: 1.15; }
+p { margin: 0; }
+
+.wrap {
+  max-width: 1120px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.eyebrow {
+  font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--brass);
+}
+.placeholder {
+  background: var(--brass-soft); color: var(--ink); border: 1px dashed var(--brass);
+  padding: 0 0.35em; border-radius: 3px; font-size: 0.95em; white-space: nowrap;
+}
+
+/* Header */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand b { font-family: var(--display); font-weight: 600; font-size: 1.3rem; }
+.brand span { font-size: 0.8rem; color: var(--muted); }
+.nav { display: flex; gap: 22px; flex-wrap: wrap; }
+.nav a { color: var(--ink); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
+.nav a:hover { color: var(--accent); }
+@media (max-width: 760px) { .nav a:not(.nav-cta) { display: none; } .brand span { display: none; } }
+.nav-cta { color: var(--accent) !important; }
+
+/* Hero */
+.hero {
+  border-bottom: 1px solid var(--line);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, transparent calc(100% - 1px), var(--ledger) 0),
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--ledger) 0);
+  background-size: 96px 100%, 100% 32px;
+}
+.hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 56px; padding-block: 72px 80px; align-items: start; }
+@media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; gap: 40px; padding-block: 48px 56px; } }
+.hero-text { display: grid; gap: 22px; min-width: 0; }
+.hero h1 { font-size: clamp(2.3rem, 5vw, 3.7rem); letter-spacing: -0.01em; }
+.hero h1 em { font-style: italic; color: var(--accent); }
+.lead { font-size: 1.15rem; color: var(--muted); max-width: 34em; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px;
+  font: 600 0.95rem var(--body); border-radius: 4px; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--accent);
+}
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: var(--surface); color: var(--accent); }
+.credentials { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
+.credentials strong { display: block; color: var(--ink); font-weight: 600; }
+
+/* Scadenzario card */
+.ledger-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  box-shadow: 0 18px 40px -24px rgba(18, 36, 30, 0.35); min-width: 0;
+}
+.ledger-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 22px; border-bottom: 2px solid var(--ink); }
+.ledger-head h2 { font-size: 1.25rem; }
+.ledger-head span { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
+.ledger-list { list-style: none; margin: 0; padding: 0; }
+.ledger-list li { display: grid; grid-template-columns: 64px 1fr; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--line); }
+.ledger-list li:last-child { border-bottom: 0; }
+.date { font-family: var(--mono); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.date b { display: block; font-size: 1.55rem; font-weight: 500; color: var(--ink); }
+.date small { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.what { font-size: 0.93rem; min-width: 0; }
+.what em { display: block; font-style: normal; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+.days { display: inline-block; margin-top: 6px; font-family: var(--mono); font-size: 0.72rem; padding: 1px 7px; border-radius: 3px; background: var(--ledger); color: var(--accent); }
+.days.soon { background: var(--brass-soft); color: var(--brass); }
+.ledger-foot { padding: 12px 22px 16px; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--line); }
+
+/* Sections */
+section.block .wrap { padding-block: 88px; }
+@media (max-width: 700px) { section.block .wrap { padding-block: 60px; } }
+.section-head { display: grid; gap: 12px; max-width: 40em; margin-bottom: 44px; }
+.section-head h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+.section-head p { color: var(--muted); font-size: 1.05rem; }
+
+.services { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+@media (max-width: 900px) { .services { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) { .services { grid-template-columns: 1fr; } }
+.service { padding: 28px 26px 30px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: grid; gap: 10px; align-content: start; background: var(--surface); min-width: 0; }
+.service .code { font-family: var(--mono); font-size: 0.74rem; color: var(--brass); letter-spacing: 0.06em; }
+.service h3 { font-size: 1.32rem; }
+.service p { color: var(--muted); font-size: 0.95rem; }
+.service ul { margin: 4px 0 0; padding-left: 1.1em; font-size: 0.9rem; color: var(--ink); display: grid; gap: 3px; }
+
+.alt { background: var(--surface); border-block: 1px solid var(--line); }
+.about { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 64px; align-items: start; }
+@media (max-width: 860px) { .about { grid-template-columns: 1fr; gap: 36px; } }
+.portrait {
+  aspect-ratio: 4 / 5; max-width: 100%; border: 1px solid var(--line); border-radius: 4px;
+  background:
+    linear-gradient(to bottom, transparent calc(100% - 1px), var(--ledger) 0) 0 0 / 100% 28px,
+    var(--bg);
+  display: grid; place-items: center; text-align: center; padding: 24px;
+}
+.portrait-inner { display: grid; gap: 10px; justify-items: center; }
+.monogram { width: 120px; height: 120px; border-radius: 50%; border: 1.5px solid var(--accent); display: grid; place-items: center; font-family: var(--display); font-size: 3rem; color: var(--accent); background: var(--surface); }
+.portrait small { color: var(--muted); font-size: 0.82rem; }
+.about-text { display: grid; gap: 20px; min-width: 0; }
+.about-text h2 { font-size: clamp(1.9rem, 3.6vw, 2.6rem); }
+.about-text p { font-size: 1.05rem; max-width: 36em; }
+.about-text blockquote { margin: 8px 0 0; padding: 4px 0 4px 20px; border-left: 2px solid var(--brass); font-family: var(--display); font-style: italic; font-size: 1.3rem; line-height: 1.4; color: var(--ink); }
+.facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; border-top: 1px solid var(--line); margin-top: 6px; }
+.facts div { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.facts div:nth-child(odd) { padding-right: 16px; }
+.facts dt { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 500; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; counter-reset: step; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .steps { grid-template-columns: 1fr; } }
+.steps li { counter-increment: step; display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 2px solid var(--ink); }
+.steps li::before { content: "Fase " counter(step); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brass); }
+.steps h3 { font-size: 1.25rem; }
+.steps p { color: var(--muted); font-size: 0.95rem; }
+
+/* Full deadline table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 0.94rem; }
+th, td { text-align: left; padding: 13px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-weight: 500; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: var(--bg); }
+td.d { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.past td { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.tag { font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 3px; background: var(--ledger); color: var(--accent); white-space: nowrap; }
+.note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+
+/* Contacts */
+.contact { display: grid; grid-template-columns: 1fr 1.2fr; gap: 56px; }
+@media (max-width: 860px) { .contact { grid-template-columns: 1fr; gap: 40px; } }
+.contact-info { display: grid; gap: 22px; align-content: start; min-width: 0; }
+.info-row { display: grid; gap: 4px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.info-row dt { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.info-row dd { margin: 0; font-size: 1.02rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.copy { font: 500 0.75rem var(--body); padding: 3px 9px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); color: var(--muted); cursor: pointer; }
+.copy { text-decoration: none; }
+.info-row dd a:not(.copy) { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
+.copy:hover { color: var(--accent); border-color: var(--accent); }
+.hours { font-variant-numeric: tabular-nums; display: grid; grid-template-columns: auto 1fr; gap: 2px 18px; font-size: 0.95rem; }
+
+form { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 28px; display: grid; gap: 16px; min-width: 0; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } form { padding: 20px; } }
+label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 500; }
+input, select, textarea {
+  font: 400 1rem var(--body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; width: 100%;
+}
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+textarea { min-height: 120px; resize: vertical; }
+.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+.consent input { width: auto; margin-top: 4px; }
+.form-msg { font-size: 0.92rem; padding: 12px 14px; border-radius: 4px; background: var(--ledger); color: var(--ink); }
+.form-msg pre { white-space: pre-wrap; font-family: var(--mono); font-size: 0.82rem; margin: 10px 0 0; }
+button:disabled { opacity: 0.6; cursor: wait; }
+[aria-invalid="true"] { border-color: #b3261e; }
+.err { color: #b3261e; font-size: 0.85rem; }
+:root[data-theme="dark"] .err { color: #f2b8b5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .err { color: #f2b8b5; } }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 32px 40px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+footer .wrap > div { display: grid; gap: 4px; }
+footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; font-weight: 600; }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inizio"><b>Studio Cerasa</b><span>Dottore Commercialista</span></a>
+    <nav class="nav" aria-label="Sezioni">
+      <a href="#servizi">Servizi</a>
+      <a href="#studio">Lo studio</a>
+      <a href="#metodo">Come lavoriamo</a>
+      <a href="#scadenze">Scadenze</a>
+      <a class="nav-cta" href="#contatti">Prenota un colloquio</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inizio">
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-text">
+        <p class="eyebrow">Dott.ssa Valeria Cerasa · Dottore Commercialista e Revisore Legale</p>
+        <h1>I conti in ordine, <em>le scadenze sotto controllo</em>, le decisioni prese con calma.</h1>
+        <p class="lead">Consulenza fiscale, contabilità e assistenza societaria per professionisti, famiglie e piccole imprese. Un unico riferimento che conosce la vostra situazione e risponde in modo chiaro.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#contatti">Prenota un primo colloquio</a>
+          <a class="btn btn-ghost" href="#servizi">Vedi i servizi</a>
+        </div>
+        <div class="credentials">
+          <div><strong>Iscritta all'ODCEC di Palermo</strong>Albo n. 843/A</div>
+          <div><strong>Revisore Legale</strong>Registro MEF n. <span class="placeholder">da inserire</span></div>
+          <div><strong>Primo colloquio</strong>gratuito, 30 minuti</div>
+        </div>
+      </div>
+
+      <aside class="ledger-card" aria-labelledby="prox">
+        <div class="ledger-head">
+          <h2 id="prox">Prossime scadenze</h2>
+          <span id="today-label"></span>
+        </div>
+        <ul class="ledger-list" id="next-list"></ul>
+        <p class="ledger-foot">Lo studio vi avvisa per tempo di ogni adempimento che vi riguarda.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="servizi">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Servizi</p>
+        <h2>Ciò di cui si occupa lo studio</h2>
+        <p>Ogni incarico parte da un preventivo scritto, con l'elenco delle attività comprese e dei costi.</p>
+      </div>
+      <div class="services">
+        <article class="service">
+          <span class="code">Mod. 730 · Redditi PF</span>
+          <h3>Dichiarazioni dei redditi</h3>
+          <p>Per dipendenti, pensionati e titolari di altri redditi, con verifica di tutte le detrazioni spettanti.</p>
+          <ul><li>730 e Redditi Persone Fisiche</li><li>Spese sanitarie, mutui, bonus edilizi</li><li>Redditi da locazione e cedolare secca</li></ul>
+        </article>
+        <article class="service">
+          <span class="code">Regime forfettario · ordinario</span>
+          <h3>Partite IVA e professionisti</h3>
+          <p>Dall'apertura della partita IVA alla scelta del regime fiscale più conveniente, fino alla gestione corrente.</p>
+          <ul><li>Apertura e scelta del codice ATECO</li><li>Fatturazione elettronica</li><li>Versamenti F24 e contributi INPS</li></ul>
+        </article>
+        <article class="service">
+          <span class="code">Libro giornale · bilancio</span>
+          <h3>Contabilità e bilancio</h3>
+          <p>Tenuta della contabilità semplificata e ordinaria, liquidazioni IVA e redazione del bilancio d'esercizio.</p>
+          <ul><li>Registrazioni e liquidazioni periodiche</li><li>Bilancio e nota integrativa</li><li>Situazioni contabili infrannuali</li></ul>
+        </article>
+        <article class="service">
+          <span class="code">S.r.l. · S.n.c. · S.a.s.</span>
+          <h3>Consulenza societaria</h3>
+          <p>Costituzione di società, modifiche statutarie, operazioni straordinarie e adempimenti presso il Registro Imprese.</p>
+          <ul><li>Costituzione e passaggi di quote</li><li>Verbali e deposito bilanci</li><li>Trasformazioni e liquidazioni</li></ul>
+        </article>
+        <article class="service">
+          <span class="code">D.Lgs. 39/2010</span>
+          <h3>Revisione legale</h3>
+          <p>Incarichi di revisione legale dei conti e di sindaco per società e enti, nel rispetto dei principi di revisione.</p>
+          <ul><li>Revisore unico e collegio sindacale</li><li>Verifiche periodiche</li><li>Relazione al bilancio</li></ul>
+        </article>
+        <article class="service">
+          <span class="code">Successioni · IMU · contenzioso</span>
+          <h3>Famiglie e patrimonio</h3>
+          <p>Assistenza nei momenti che richiedono attenzione e precisione, con tempi e costi spiegati in anticipo.</p>
+          <ul><li>Dichiarazioni di successione</li><li>Calcolo IMU e immobili</li><li>Risposta ad avvisi e cartelle</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="studio">
+    <div class="wrap about">
+      <div class="portrait" role="img" aria-label="Spazio per la fotografia della Dott.ssa Valeria Cerasa">
+        <div class="portrait-inner">
+          <div class="monogram" aria-hidden="true">VC</div>
+          <small>Spazio per la fotografia dello studio<br>o della Dott.ssa Valeria Cerasa</small>
+        </div>
+      </div>
+      <div class="about-text">
+        <p class="eyebrow">Lo studio</p>
+        <h2>Uno studio a misura di persona</h2>
+        <p>La Dott.ssa Valeria Cerasa segue personalmente ogni cliente. Chi si rivolge allo studio sa con chi parla, riceve risposte comprensibili e trova i propri documenti sempre in ordine.</p>
+        <p>Il lavoro si basa su tre principi: chiarezza su cosa si fa e quanto costa, puntualità nelle scadenze, aggiornamento continuo su una normativa fiscale che cambia ogni anno.</p>
+        <blockquote>«Il mio compito è togliere ai clienti il pensiero delle scadenze, così possono dedicarsi al proprio lavoro.»</blockquote>
+        <dl class="facts">
+          <div><dt>Titolo</dt><dd>Dottore Commercialista</dd></div>
+          <div><dt>Abilitazione</dt><dd>Revisore Legale dei conti</dd></div>
+          <div><dt>Ordine</dt><dd>ODCEC di Palermo · n. 843/A</dd></div>
+          <div><dt>Lingue</dt><dd>Italiano, inglese</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="metodo">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Come lavoriamo</p>
+        <h2>Dal primo incontro all'assistenza continuativa</h2>
+      </div>
+      <ol class="steps">
+        <li><h3>Primo colloquio</h3><p>Trenta minuti, in studio o in videochiamata, per capire la vostra situazione. Gratuito e senza impegno.</p></li>
+        <li><h3>Analisi dei documenti</h3><p>Esame di dichiarazioni precedenti, contratti e posizione fiscale, per individuare rischi e opportunità.</p></li>
+        <li><h3>Preventivo scritto</h3><p>Una proposta chiara con le attività incluse, il compenso e le tempistiche, come previsto dalla legge.</p></li>
+        <li><h3>Assistenza nel tempo</h3><p>Promemoria delle scadenze, invio dei modelli F24 e un riferimento diretto per ogni domanda.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block alt" id="scadenze">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Scadenzario fiscale</p>
+        <h2>Le principali scadenze dei prossimi mesi</h2>
+        <p>Quando una scadenza cade di sabato o in un giorno festivo, slitta al primo giorno lavorativo successivo.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Data</th><th>Adempimento</th><th>Chi riguarda</th></tr></thead>
+          <tbody id="deadline-table"></tbody>
+        </table>
+      </div>
+      <p class="note">Date indicative per il periodo d'imposta 2026, soggette a eventuali proroghe. Per la vostra situazione specifica rivolgetevi allo studio.</p>
+    </div>
+  </section>
+
+  <section class="block" id="contatti">
+    <div class="wrap contact">
+      <div class="contact-info">
+        <div class="section-head" style="margin-bottom: 8px">
+          <p class="eyebrow">Contatti</p>
+          <h2>Prenota un primo colloquio</h2>
+          <p>Scrivete o telefonate allo studio. Si riceve su appuntamento.</p>
+        </div>
+        <dl style="margin:0; display:grid; gap:18px">
+          <div class="info-row"><dt>Indirizzo</dt><dd><span>Via Imperatore Federico, 104<br>90143 Palermo (PA)</span><a class="copy" href="https://www.google.com/maps/search/?api=1&amp;query=Via+Imperatore+Federico+104+90143+Palermo" target="_blank" rel="noopener">Apri la mappa</a></dd></div>
+          <div class="info-row"><dt>Telefono</dt><dd><a id="tel" href="tel:+393201124538">+39 320 112 4538</a><button class="copy" type="button" data-copy="tel">Copia</button></dd></div>
+          <div class="info-row"><dt>Email</dt><dd><a id="mail" href="mailto:studio.cerasavaleria@gmail.com">studio.cerasavaleria@gmail.com</a><button class="copy" type="button" data-copy="mail">Copia</button></dd></div>
+          <div class="info-row"><dt>PEC</dt><dd><span id="pec">valeria.cerasa@pec.commercialistipa.it</span><button class="copy" type="button" data-copy="pec">Copia</button></dd></div>
+          <div class="info-row"><dt>Orari</dt><dd>
+            <div class="hours"><span>Lun – Ven</span><span>9:00 – 13:00 · 15:00 – 18:30</span><span>Sabato</span><span>su appuntamento</span></div>
+          </dd></div>
+        </dl>
+      </div>
+
+      <form id="contact-form" action="https://formspree.io/f/mqppqodz" method="POST" novalidate>
+        <input type="hidden" id="f-subject" name="_subject" value="Nuova richiesta dal sito – Studio Cerasa">
+        <input type="text" id="f-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px">
+        <div class="row2">
+          <label for="f-nome">Nome e cognome<input id="f-nome" name="nome" autocomplete="name" required></label>
+          <label for="f-tel">Telefono<input id="f-tel" name="telefono" type="tel" autocomplete="tel"></label>
+        </div>
+        <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="f-tipo">Mi rivolgo allo studio come
+          <select id="f-tipo" name="tipo">
+            <option>Privato / famiglia</option>
+            <option>Professionista con partita IVA</option>
+            <option>Impresa individuale</option>
+            <option>Società</option>
+            <option>Ente o associazione</option>
+          </select>
+        </label>
+        <label for="f-msg">Di cosa avete bisogno<textarea id="f-msg" name="messaggio" placeholder="Esempio: vorrei aprire una partita IVA in regime forfettario e capire quali contributi dovrò versare."></textarea></label>
+        <label class="consent" for="f-privacy"><input id="f-privacy" name="consenso_privacy" value="sì" type="checkbox" required> Acconsento al trattamento dei dati personali ai sensi del Regolamento UE 2016/679 (GDPR) per essere ricontattato.</label>
+        <p class="err" id="form-err" hidden></p>
+        <button class="btn btn-primary" type="submit" style="justify-self:start">Invia la richiesta</button>
+        <div class="form-msg" id="form-ok" hidden></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Studio Cerasa</b><span>Dott.ssa Valeria Cerasa · Dottore Commercialista e Revisore Legale</span><span>Via Imperatore Federico, 104 · 90143 Palermo (PA)</span></div>
+    <div><span>P. IVA 03586260824 · ODCEC di Palermo n. 843/A</span><span>Informativa privacy · Cookie policy</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var deadlines = [
+    { d: "2026-10-31", t: "Dichiarazione Redditi e modello 770", n: "Invio telematico. Il 31 ottobre 2026 cade di sabato: termine al 2 novembre.", who: "Persone fisiche, sostituti d'imposta", eff: "2026-11-02" },
+    { d: "2026-11-16", t: "Versamenti F24 mensili e IVA del 3° trimestre", n: "IVA di ottobre, ritenute, contributi INPS dei dipendenti.", who: "Partite IVA, datori di lavoro" },
+    { d: "2026-11-30", t: "Secondo acconto IRPEF, IRES, IRAP e cedolare secca", n: "Versamento con F24.", who: "Contribuenti con imposta a debito" },
+    { d: "2026-12-16", t: "Saldo IMU 2026 e versamenti F24 mensili", n: "Seconda rata IMU sugli immobili posseduti.", who: "Proprietari di immobili, partite IVA" },
+    { d: "2026-12-27", t: "Acconto IVA", n: "Il 27 dicembre cade di domenica: termine al 28 dicembre.", who: "Partite IVA in regime ordinario", eff: "2026-12-28" },
+    { d: "2027-01-16", t: "Versamenti F24 mensili", n: "IVA di dicembre, ritenute e contributi.", who: "Partite IVA, datori di lavoro" },
+    { d: "2027-02-16", t: "IVA del 4° trimestre e contributi INPS", n: "Quarta rata dei contributi fissi artigiani e commercianti.", who: "Partite IVA, artigiani e commercianti" },
+    { d: "2027-03-16", t: "Saldo IVA annuale e Certificazione Unica", n: "Versamento del saldo IVA 2026 e invio delle CU.", who: "Partite IVA, sostituti d'imposta" }
+  ];
+  var MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  var MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+  function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  document.getElementById("today-label").textContent = "oggi " + today.getDate() + " " + MESI_LUNGHI[today.getMonth()];
+
+  var list = document.getElementById("next-list");
+  var upcoming = deadlines.filter(function (x) { return parse(x.eff || x.d) >= today; }).slice(0, 4);
+  upcoming.forEach(function (x) {
+    var dt = parse(x.eff || x.d);
+    var diff = Math.round((dt - today) / 86400000);
+    var li = document.createElement("li");
+    li.innerHTML = '<div class="date"><b>' + String(dt.getDate()).padStart(2, "0") + '</b><small>' + MESI[dt.getMonth()] + ' ' + dt.getFullYear() + '</small></div>' +
+      '<div class="what">' + x.t + '<em>' + x.who + '</em><span class="days' + (diff <= 14 ? ' soon' : '') + '">' +
+      (diff === 0 ? 'oggi' : diff === 1 ? 'domani' : 'tra ' + diff + ' giorni') + '</span></div>';
+    list.appendChild(li);
+  });
+  if (!upcoming.length) list.innerHTML = '<li><div class="what">Lo scadenzario per il nuovo anno è in aggiornamento.</div></li>';
+
+  var tb = document.getElementById("deadline-table");
+  deadlines.forEach(function (x) {
+    var dt = parse(x.eff || x.d);
+    var tr = document.createElement("tr");
+    if (dt < today) tr.className = "past";
+    tr.innerHTML = '<td class="d">' + String(dt.getDate()).padStart(2, "0") + '/' + String(dt.getMonth() + 1).padStart(2, "0") + '/' + dt.getFullYear() + '</td>' +
+      '<td><strong style="font-weight:600">' + x.t + '</strong><br><span style="color:var(--muted);font-size:0.88rem">' + x.n + '</span></td>' +
+      '<td><span class="tag">' + x.who + '</span></td>';
+    tb.appendChild(tr);
+  });
+
+  document.querySelectorAll(".copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var el = document.getElementById(b.dataset.copy);
+      var text = el.textContent;
+      var done = function () { b.textContent = "Copiato"; setTimeout(function () { b.textContent = "Copia"; }, 1600); };
+      var fallback = function () { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selezionato"; };
+      try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+    });
+  });
+
+  // Invio a Formspree via AJAX; se la rete non è raggiungibile si mostra il testo da copiare
+  var form = document.getElementById("contact-form");
+  var btn = form.querySelector('button[type="submit"]');
+  var err = document.getElementById("form-err"), ok = document.getElementById("form-ok");
+
+  function showFallback(nome, email) {
+    var testo = "Richiesta di primo colloquio\nNome: " + nome + "\nEmail: " + email +
+      (form.telefono.value.trim() ? "\nTelefono: " + form.telefono.value.trim() : "") +
+      "\nProfilo: " + form.tipo.value + (form.messaggio.value.trim() ? "\n\n" + form.messaggio.value.trim() : "");
+    ok.textContent = "Non è stato possibile inviare la richiesta da questa pagina. Copiate il testo qui sotto e inviatelo a studio.cerasavaleria@gmail.com, oppure telefonate al +39 320 112 4538.";
+    var pre = document.createElement("pre"); pre.textContent = testo; ok.appendChild(pre);
+    ok.hidden = false;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nome = form.nome.value.trim(), email = form.email.value.trim();
+    form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+    var problems = [];
+    if (!nome) { problems.push("inserite nome e cognome"); form.nome.setAttribute("aria-invalid", "true"); }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { problems.push("inserite un indirizzo email valido"); form.email.setAttribute("aria-invalid", "true"); }
+    if (!document.getElementById("f-privacy").checked) problems.push("accettate l'informativa privacy");
+    if (problems.length) { err.textContent = "Per continuare " + problems.join(", ") + "."; err.hidden = false; ok.hidden = true; return; }
+    err.hidden = true; ok.hidden = true;
+    btn.disabled = true; btn.textContent = "Invio in corso…";
+
+    fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (res.ok) {
+            ok.textContent = "Grazie, " + nome + ". La richiesta è stata inviata: lo studio vi ricontatterà entro due giorni lavorativi.";
+            ok.hidden = false;
+            form.reset();
+            return;
+          }
+          var errors = (data && data.errors) || [];
+          errors.forEach(function (x) { if (x.field && form.elements[x.field]) form.elements[x.field].setAttribute("aria-invalid", "true"); });
+          err.textContent = "Invio non riuscito" + (errors.length ? ": " + errors.map(function (x) { return x.message; }).join(" ") : ".") + " Riprovate oppure telefonate allo studio al +39 320 112 4538.";
+          err.hidden = false;
+        });
+      })
+      .catch(function () { showFallback(nome, email); })
+      .finally(function () { btn.disabled = false; btn.textContent = "Invia la richiesta"; });
+  });
+})();
+</script>
