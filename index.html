@@ -45,6 +45,10 @@
   --accent-ink: #ffffff;
   --brass: #9a6f22;
   --brass-soft: #f4ead6;
+  --late: #b3261e;
+  --late-ink: #ffffff;
+  --due: #c25e00;
+  --due-ink: #ffffff;
   --display: "Spectral", Georgia, "Times New Roman", serif;
   --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light dark;
@@ -55,6 +59,7 @@
     --bg: #0f1a16; --surface: #16241f; --ink: #e4ede8; --muted: #9db2a9;
     --line: #2a3d36; --ledger: #1a2b25; --accent: #6fc2a6; --accent-ink: #0b1612;
     --brass: #d9b36a; --brass-soft: #2c2616; color-scheme: dark;
+    --late: #ff8a80; --late-ink: #2b0705; --due: #ffb35c; --due-ink: #2b1700;
   }
 }
 
@@ -149,7 +154,7 @@ p { margin: 0; }
 .what { font-size: 0.93rem; min-width: 0; }
 .what em { display: block; font-style: normal; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 .days { display: inline-block; margin-top: 6px; font-family: var(--mono); font-size: 0.72rem; padding: 1px 7px; border-radius: 3px; background: var(--ledger); color: var(--accent); }
-.days.soon { background: var(--brass-soft); color: var(--brass); }
+.days.soon { background: var(--due); color: var(--due-ink); font-weight: 500; }
 .ledger-foot { padding: 12px 22px 16px; font-size: 0.78rem; color: var(--muted); border-top: 1px solid var(--line); }
 
 /* Sections */
@@ -206,7 +211,10 @@ th, td { text-align: left; padding: 13px 18px; border-bottom: 1px solid var(--li
 th { font-family: var(--mono); font-weight: 500; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); background: var(--bg); }
 td.d { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
-tr.past td { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.badge { display: inline-block; margin-top: 6px; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 3px; }
+.badge-late { background: var(--late); color: var(--late-ink); }
+.badge-due { background: var(--due); color: var(--due-ink); }
+tr.past td { background: color-mix(in srgb, var(--late) 6%, transparent); }
 .tag { font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 3px; background: var(--ledger); color: var(--accent); white-space: nowrap; }
 .note { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
 
@@ -526,7 +534,7 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
     var diff = Math.round((dt - today) / 86400000);
     var li = document.createElement("li");
     li.innerHTML = '<div class="date"><b>' + String(dt.getDate()).padStart(2, "0") + '</b><small>' + MESI[dt.getMonth()] + ' ' + dt.getFullYear() + '</small></div>' +
-      '<div class="what">' + x.t + '<em>' + x.who + '</em><span class="days' + (diff <= 14 ? ' soon' : '') + '">' +
+      '<div class="what">' + x.t + '<em>' + x.who + '</em><span class="days' + (diff <= 30 ? ' soon' : '') + '">' +
       (diff === 0 ? 'oggi' : diff === 1 ? 'domani' : 'tra ' + diff + ' giorni') + '</span></div>';
     list.appendChild(li);
   });
@@ -535,8 +543,11 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
   deadlines.forEach(function (x) {
     var dt = x.date;
     var tr = document.createElement("tr");
-    if (dt < today) tr.className = "past";
-    tr.innerHTML = '<td class="d">' + String(dt.getDate()).padStart(2, "0") + '/' + String(dt.getMonth() + 1).padStart(2, "0") + '/' + dt.getFullYear() + '</td>' +
+    var diff = Math.round((dt - today) / 86400000);
+    var badge = diff < 0 ? '<br><span class="badge badge-late">SCADUTO</span>'
+      : diff <= 30 ? '<br><span class="badge badge-due">IN SCADENZA</span>' : '';
+    if (diff < 0) tr.className = "past";
+    tr.innerHTML = '<td class="d">' + String(dt.getDate()).padStart(2, "0") + '/' + String(dt.getMonth() + 1).padStart(2, "0") + '/' + dt.getFullYear() + badge + '</td>' +
       '<td><strong style="font-weight:600">' + x.t + '</strong><br><span style="color:var(--muted);font-size:0.88rem">' + x.n + '</span></td>' +
       '<td><span class="tag">' + x.who + '</span></td>';
     tb.appendChild(tr);
