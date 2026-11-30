@@ -357,7 +357,7 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
       <div class="section-head">
         <p class="eyebrow">Scadenzario fiscale</p>
         <h2>Le principali scadenze dei prossimi mesi</h2>
-        <p>Quando una scadenza cade di sabato o in un giorno festivo, slitta al primo giorno lavorativo successivo.</p>
+        <p>L'elenco si aggiorna da solo: mostra le scadenze dei prossimi quattro mesi e quelle passate da meno di 30 giorni (<span id="periodo"></span>). Quando una scadenza cade di sabato, di domenica o in un giorno festivo, slitta al primo giorno lavorativo successivo.</p>
       </div>
       <div class="table-wrap">
         <table>
@@ -365,7 +365,7 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
           <tbody id="deadline-table"></tbody>
         </table>
       </div>
-      <p class="note">Date indicative per il periodo d'imposta 2026, soggette a eventuali proroghe. Per la vostra situazione specifica rivolgetevi allo studio.</p>
+      <p class="note">Date indicative, calcolate sui termini ordinari e soggette a eventuali proroghe. Per la vostra situazione specifica rivolgetevi allo studio.</p>
     </div>
   </section>
 
@@ -424,26 +424,79 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
 
 <script>
 (function () {
-  var deadlines = [
-    { d: "2026-10-31", t: "Dichiarazione Redditi e modello 770", n: "Invio telematico. Il 31 ottobre 2026 cade di sabato: termine al 2 novembre.", who: "Persone fisiche, sostituti d'imposta", eff: "2026-11-02" },
-    { d: "2026-11-16", t: "Versamenti F24 mensili e IVA del 3° trimestre", n: "IVA di ottobre, ritenute, contributi INPS dei dipendenti.", who: "Partite IVA, datori di lavoro" },
-    { d: "2026-11-30", t: "Secondo acconto IRPEF, IRES, IRAP e cedolare secca", n: "Versamento con F24.", who: "Contribuenti con imposta a debito" },
-    { d: "2026-12-16", t: "Saldo IMU 2026 e versamenti F24 mensili", n: "Seconda rata IMU sugli immobili posseduti.", who: "Proprietari di immobili, partite IVA" },
-    { d: "2026-12-27", t: "Acconto IVA", n: "Il 27 dicembre cade di domenica: termine al 28 dicembre.", who: "Partite IVA in regime ordinario", eff: "2026-12-28" },
-    { d: "2027-01-16", t: "Versamenti F24 mensili", n: "IVA di dicembre, ritenute e contributi.", who: "Partite IVA, datori di lavoro" },
-    { d: "2027-02-16", t: "IVA del 4° trimestre e contributi INPS", n: "Quarta rata dei contributi fissi artigiani e commercianti.", who: "Partite IVA, artigiani e commercianti" },
-    { d: "2027-03-16", t: "Saldo IVA annuale e Certificazione Unica", n: "Versamento del saldo IVA 2026 e invio delle CU.", who: "Partite IVA, sostituti d'imposta" }
-  ];
+  // Scadenzario calcolato a ogni apertura: scadenze ricorrenti dell'anno fiscale,
+  // spostate al primo giorno lavorativo se cadono di sabato, domenica o festivo.
+  // Mostra le scadenze dei prossimi 4 mesi e quelle passate da meno di 30 giorni.
   var MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
   var MESI_LUNGHI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
-  function parse(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  var GIORNI = ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"];
+  var GIORNI_PASSATI = 30, MESI_AVANTI = 4;
+
+  function pasqua(y) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4;
+    var f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var mese = Math.floor((h + l - 7 * m + 114) / 31), giorno = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, mese - 1, giorno);
+  }
+  function festivo(dt) {
+    var y = dt.getFullYear(), md = (dt.getMonth() + 1) + "-" + dt.getDate();
+    var fisse = ["1-1", "1-6", "4-25", "5-1", "6-2", "8-15", "11-1", "12-8", "12-25", "12-26"];
+    var pasquetta = pasqua(y); pasquetta.setDate(pasquetta.getDate() + 1);
+    return fisse.indexOf(md) >= 0 || dt.getTime() === pasquetta.getTime();
+  }
+  function lavorativo(dt) {
+    var eff = new Date(dt);
+    while (eff.getDay() === 0 || eff.getDay() === 6 || festivo(eff)) eff.setDate(eff.getDate() + 1);
+    return eff;
+  }
+
+  function regole(Y) {
+    var r = [], prec = function (m) { return MESI_LUNGHI[(m + 11) % 12]; };
+    var PIVA = "Partite IVA, datori di lavoro";
+    for (var m = 0; m < 12; m++) {
+      var giorno = m === 7 ? 20 : 16;
+      var x = { m: m, d: giorno, t: "Versamenti F24 mensili", n: "IVA di " + prec(m) + ", ritenute e contributi dei dipendenti.", who: PIVA };
+      if (m === 1) { x.t = "Versamenti F24 mensili e contributi INPS"; x.n = "IVA di gennaio, ritenute e 4ª rata dei contributi fissi " + (Y - 1) + " di artigiani e commercianti."; x.who = "Partite IVA, artigiani e commercianti"; }
+      if (m === 2) { x.t = "Saldo IVA " + (Y - 1) + " e Certificazione Unica"; x.n = "Versamento del saldo IVA annuale, invio e consegna delle CU, F24 mensili."; x.who = "Partite IVA, sostituti d'imposta"; }
+      if (m === 4) { x.t = "IVA del 1° trimestre e contributi INPS"; x.n = "IVA trimestrale, F24 mensili e 1ª rata dei contributi fissi."; x.who = "Partite IVA, artigiani e commercianti"; }
+      if (m === 5) { x.t = "Acconto IMU " + Y + " e versamenti F24 mensili"; x.n = "Prima rata IMU sugli immobili posseduti."; x.who = "Proprietari di immobili, partite IVA"; }
+      if (m === 7) { x.t = "IVA del 2° trimestre e contributi INPS"; x.n = "Termine spostato al 20 agosto. IVA trimestrale, F24 di luglio e 2ª rata dei contributi fissi."; x.who = "Partite IVA, artigiani e commercianti"; }
+      if (m === 10) { x.t = "IVA del 3° trimestre e contributi INPS"; x.n = "IVA trimestrale, F24 mensili e 3ª rata dei contributi fissi."; x.who = "Partite IVA, artigiani e commercianti"; }
+      if (m === 11) { x.t = "Saldo IMU " + Y + " e versamenti F24 mensili"; x.n = "Seconda rata IMU sugli immobili posseduti."; x.who = "Proprietari di immobili, partite IVA"; }
+      r.push(x);
+    }
+    r.push({ m: 3, d: 30, t: "Dichiarazione IVA " + (Y - 1), n: "Invio telematico della dichiarazione IVA annuale.", who: "Partite IVA" });
+    r.push({ m: 4, d: 31, t: "Comunicazione IVA del 1° trimestre", n: "Invio della comunicazione delle liquidazioni periodiche IVA (LIPE).", who: "Partite IVA" });
+    r.push({ m: 5, d: 30, t: "Saldo " + (Y - 1) + " e primo acconto " + Y + " delle imposte", n: "IRPEF, IRES, IRAP e cedolare secca. Possibile il pagamento entro i 30 giorni successivi con lo 0,40% in più.", who: "Contribuenti con imposta a debito" });
+    r.push({ m: 8, d: 30, t: "Modello 730 e comunicazione IVA del 2° trimestre", n: "Presentazione del 730/" + Y + " e invio della LIPE.", who: "Dipendenti, pensionati, partite IVA" });
+    r.push({ m: 9, d: 31, t: "Dichiarazione Redditi, IRAP e modello 770", n: "Invio telematico delle dichiarazioni relative al " + (Y - 1) + ".", who: "Persone fisiche, società, sostituti d'imposta" });
+    r.push({ m: 10, d: 30, t: "Secondo acconto " + Y + " delle imposte", n: "IRPEF, IRES, IRAP e cedolare secca. Entro lo stesso giorno la comunicazione IVA del 3° trimestre.", who: "Contribuenti con imposta a debito" });
+    r.push({ m: 11, d: 27, t: "Acconto IVA " + Y, n: "Versamento con F24.", who: "Partite IVA in regime ordinario" });
+    return r.map(function (x) {
+      var orig = new Date(Y, x.m, x.d), eff = lavorativo(orig);
+      if (eff.getTime() !== orig.getTime()) {
+        var perche = festivo(orig) ? "è festivo" : "cade di " + GIORNI[orig.getDay()];
+        x.n += " Il " + orig.getDate() + " " + MESI_LUNGHI[orig.getMonth()] + " " + perche + ": termine al " + GIORNI[eff.getDay()] + " " + eff.getDate() + " " + MESI_LUNGHI[eff.getMonth()] + ".";
+      }
+      x.date = eff;
+      return x;
+    });
+  }
+
   var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var dal = new Date(today); dal.setDate(dal.getDate() - GIORNI_PASSATI);
+  var al = new Date(today.getFullYear(), today.getMonth() + MESI_AVANTI, today.getDate());
+  var deadlines = [].concat(regole(today.getFullYear() - 1), regole(today.getFullYear()), regole(today.getFullYear() + 1))
+    .filter(function (x) { return x.date >= dal && x.date <= al; })
+    .sort(function (a, b) { return a.date - b.date; });
+
   document.getElementById("today-label").textContent = "oggi " + today.getDate() + " " + MESI_LUNGHI[today.getMonth()];
 
   var list = document.getElementById("next-list");
-  var upcoming = deadlines.filter(function (x) { return parse(x.eff || x.d) >= today; }).slice(0, 4);
+  var upcoming = deadlines.filter(function (x) { return x.date >= today; }).slice(0, 4);
   upcoming.forEach(function (x) {
-    var dt = parse(x.eff || x.d);
+    var dt = x.date;
     var diff = Math.round((dt - today) / 86400000);
     var li = document.createElement("li");
     li.innerHTML = '<div class="date"><b>' + String(dt.getDate()).padStart(2, "0") + '</b><small>' + MESI[dt.getMonth()] + ' ' + dt.getFullYear() + '</small></div>' +
@@ -451,11 +504,10 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
       (diff === 0 ? 'oggi' : diff === 1 ? 'domani' : 'tra ' + diff + ' giorni') + '</span></div>';
     list.appendChild(li);
   });
-  if (!upcoming.length) list.innerHTML = '<li><div class="what">Lo scadenzario per il nuovo anno è in aggiornamento.</div></li>';
 
   var tb = document.getElementById("deadline-table");
   deadlines.forEach(function (x) {
-    var dt = parse(x.eff || x.d);
+    var dt = x.date;
     var tr = document.createElement("tr");
     if (dt < today) tr.className = "past";
     tr.innerHTML = '<td class="d">' + String(dt.getDate()).padStart(2, "0") + '/' + String(dt.getMonth() + 1).padStart(2, "0") + '/' + dt.getFullYear() + '</td>' +
@@ -463,6 +515,7 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
       '<td><span class="tag">' + x.who + '</span></td>';
     tb.appendChild(tr);
   });
+  document.getElementById("periodo").textContent = "dal " + dal.getDate() + " " + MESI_LUNGHI[dal.getMonth()] + " " + dal.getFullYear() + " al " + al.getDate() + " " + MESI_LUNGHI[al.getMonth()] + " " + al.getFullYear();
 
   document.querySelectorAll(".copy").forEach(function (b) {
     b.addEventListener("click", function () {
