@@ -121,12 +121,16 @@ p { margin: 0; }
 }
 .hero .wrap { display: grid; gap: 48px; padding-block: 64px 72px; }
 .hero .wrap > .hero-eyebrow { margin-bottom: -28px; }
-.hero-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: end; }
-.hero-head, .hero-side { display: grid; gap: 20px; align-content: end; min-width: 0; }
+/* Su computer le due colonne hanno lo stesso margine alto e basso: la presentazione parte con il titolo, i riconoscimenti finiscono con l'ultima riga del titolo */
+.hero-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: stretch; }
+.hero-head, .hero-side { display: grid; gap: 20px; min-width: 0; }
+.hero-head { align-content: center; }
+.hero-side { align-content: space-between; padding-block: 0.35rem; }
 @media (max-width: 900px) {
   .hero .wrap { gap: 36px; padding-block: 40px 48px; }
   .hero .wrap > .hero-eyebrow { margin-bottom: -20px; }
   .hero-top { grid-template-columns: 1fr; gap: 22px; }
+  .hero-side { align-content: start; padding-block: 0; }
 }
 .hero h1 { font-size: clamp(2.3rem, 5vw, 3.7rem); letter-spacing: -0.01em; }
 .hero h1 em { font-style: italic; color: var(--accent); }
