@@ -12,7 +12,7 @@ src = re.sub(r':root\[data-theme="dark"\] \{.*?\}\n', '', src, flags=re.S)
 src = src.replace(':root[data-theme="dark"] .err { color: #f2b8b5; }\n', '')
 src = src.replace(':root:not([data-theme="light"]) ', ':root ')
 src = src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
-src = src.replace('<title>Studio Cerasa</title>', '<title>Studio Cerasa · Dott.ssa Valeria Cerasa, Commercialista a Palermo</title>')
+src = src.replace('<title>Studio Valeria Cerasa</title>', '<title>Studio Valeria Cerasa · Commercialista a Palermo</title>')
 src = src.replace('background: color-mix(in srgb, var(--bg) 92%, transparent);', 'background: var(--bg);\n  background: color-mix(in srgb, var(--bg) 92%, transparent);')
 head_end = src.index('</style>') + len('</style>')
 head = '''<!doctype html>
@@ -27,7 +27,7 @@ head = '''<!doctype html>
 {
   "@context": "https://schema.org",
   "@type": "AccountingService",
-  "name": "Studio Cerasa",
+  "name": "Studio Valeria Cerasa",
   "description": "Studio della Dott.ssa Valeria Cerasa, Dottore Commercialista e Revisore Legale",
   "telephone": "+39 091 688 2636",
   "email": "studio.cerasavaleria@gmail.com",

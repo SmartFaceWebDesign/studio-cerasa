@@ -58,7 +58,7 @@ jobs:
             --form-string 'tipo=Privato / famiglia' \
             --form-string 'messaggio=Richiesta di prova inviata dal workflow GitHub per verificare il modulo contatti.' \
             --form-string 'consenso_privacy=sì' \
-            --form-string '_subject=[PROVA] Modulo contatti Studio Cerasa')
+            --form-string '_subject=[PROVA] Modulo contatti Studio Valeria Cerasa')
           code=$(echo "$resp" | tail -n1); body=$(echo "$resp" | sed '$d')
           echo "HTTP $code"; echo "$body"
           [ "$code" = "200" ] || { echo "::error::Formspree ha rifiutato la richiesta di prova"; exit 1; }

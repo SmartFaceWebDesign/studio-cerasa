@@ -1,4 +1,4 @@
-# Studio Cerasa
+# Studio Valeria Cerasa
 
 Sito dello studio della Dott.ssa Valeria Cerasa, Dottore Commercialista e Revisore Legale a Palermo.
 
@@ -18,4 +18,4 @@ Dopo ogni modifica a `studio-cerasa.html` eseguire `python3 build.py` e salvare 
 
 Il workflow `.github/workflows/pubblica.yml` (*Controlla il sito*) parte a ogni modifica su `main` e verifica che `index.html` sia aggiornato e che il modulo punti all'indirizzo Formspree riconosciuto da Formspree.
 
-Per provare il modulo: **Actions › Controlla il sito › Run workflow**, spuntando *Invia una richiesta di prova*. Allo studio arriva un'email con oggetto `[PROVA] Modulo contatti Studio Cerasa`.
+Per provare il modulo: **Actions › Controlla il sito › Run workflow**, spuntando *Invia una richiesta di prova*. Allo studio arriva un'email con oggetto `[PROVA] Modulo contatti Studio Valeria Cerasa`.
