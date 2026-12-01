@@ -71,7 +71,9 @@ p { margin: 0; }
 .nav a { color: var(--ink); text-decoration: none; font-size: 0.92rem; font-weight: 500; }
 .nav a:hover { color: var(--accent); }
 @media (max-width: 760px) { .nav a:not(.nav-cta) { display: none; } .brand span { display: none; } }
-.nav-cta { color: var(--accent) !important; }
+.nav-cta { color: var(--accent) !important; white-space: nowrap; }
+.brand b { white-space: nowrap; }
+@media (max-width: 480px) { .brand b { font-size: 1.15rem; } .cta-long { display: none; } }
 
 /* Hero */
 .hero {
@@ -248,13 +250,13 @@ footer .wrap.credit-row { border-top: 1px solid var(--line); padding-block: 20px
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#inizio"><b>Studio Cerasa</b><span>Dottore Commercialista</span></a>
+    <a class="brand" href="#inizio"><b>Studio Valeria Cerasa</b><span>Dottore Commercialista</span></a>
     <nav class="nav" aria-label="Sezioni">
       <a href="#servizi">Servizi</a>
       <a href="#studio">Lo studio</a>
       <a href="#metodo">Come lavoriamo</a>
       <a href="#scadenze">Scadenze</a>
-      <a class="nav-cta" href="#contatti">Prenota un colloquio</a>
+      <a class="nav-cta" href="#contatti">Prenota<span class="cta-long"> un colloquio</span></a>
     </nav>
   </div>
 </header>
