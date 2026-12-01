@@ -397,7 +397,7 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
         </div>
         <dl style="margin:0; display:grid; gap:18px">
           <div class="info-row"><dt>Indirizzo</dt><dd><span>Via Imperatore Federico, 104<br>90143 Palermo (PA)</span><a class="copy" href="https://www.google.com/maps/search/?api=1&amp;query=Via+Imperatore+Federico+104+90143+Palermo" target="_blank" rel="noopener">Apri la mappa</a></dd></div>
-          <div class="info-row"><dt>Telefono</dt><dd><a id="tel" href="tel:+393201124538">+39 320 112 4538</a><button class="copy" type="button" data-copy="tel">Copia</button></dd></div>
+          <div class="info-row"><dt>Telefono</dt><dd><a id="tel" href="tel:+390916882636">091 688 2636</a><button class="copy" type="button" data-copy="tel">Copia</button></dd></div>
           <div class="info-row"><dt>Email</dt><dd><a id="mail" href="mailto:studio.cerasavaleria@gmail.com">studio.cerasavaleria@gmail.com</a><button class="copy" type="button" data-copy="mail">Copia</button></dd></div>
           <div class="info-row"><dt>PEC</dt><dd><span id="pec">valeria.cerasa@pec.commercialistipa.it</span><button class="copy" type="button" data-copy="pec">Copia</button></dd></div>
           <div class="info-row"><dt>Orari</dt><dd>
@@ -557,7 +557,7 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
     var testo = "Richiesta di primo colloquio\nNome: " + nome + "\nEmail: " + email +
       (form.telefono.value.trim() ? "\nTelefono: " + form.telefono.value.trim() : "") +
       "\nProfilo: " + form.tipo.value + (form.messaggio.value.trim() ? "\n\n" + form.messaggio.value.trim() : "");
-    ok.textContent = "Non è stato possibile inviare la richiesta da questa pagina. Copiate il testo qui sotto e inviatelo a studio.cerasavaleria@gmail.com, oppure telefonate al +39 320 112 4538.";
+    ok.textContent = "Non è stato possibile inviare la richiesta da questa pagina. Copiate il testo qui sotto e inviatelo a studio.cerasavaleria@gmail.com, oppure telefonate al 091 688 2636.";
     var pre = document.createElement("pre"); pre.textContent = testo; ok.appendChild(pre);
     ok.hidden = false;
   }
@@ -585,7 +585,7 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
           }
           var errors = (data && data.errors) || [];
           errors.forEach(function (x) { if (x.field && form.elements[x.field]) form.elements[x.field].setAttribute("aria-invalid", "true"); });
-          err.textContent = "Invio non riuscito" + (errors.length ? ": " + errors.map(function (x) { return x.message; }).join(" ") : ".") + " Riprovate oppure telefonate allo studio al +39 320 112 4538.";
+          err.textContent = "Invio non riuscito" + (errors.length ? ": " + errors.map(function (x) { return x.message; }).join(" ") : ".") + " Riprovate oppure telefonate allo studio al 091 688 2636.";
           err.hidden = false;
         });
       })
