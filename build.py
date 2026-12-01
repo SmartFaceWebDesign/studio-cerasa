@@ -40,7 +40,7 @@ head = '''<!doctype html>
     "addressRegion": "PA",
     "addressCountry": "IT"
   },
-  "openingHours": "Mo-Fr 09:00-13:00, Mo-Fr 15:00-18:30"
+  "openingHours": "Mo-Fr 09:00-13:00, Mo-Fr 15:30-18:00"
 }
 </script>
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
