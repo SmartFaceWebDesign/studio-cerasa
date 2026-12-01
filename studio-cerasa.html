@@ -5,38 +5,26 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: carta contabile a righe verdi come sfondo dell'apertura, scadenzario vivo a destra; sezioni sobrie su colonna larga 1120px */
+/* Tema scuro fisso: il sito ha sempre questi colori, qualunque sia l'impostazione del dispositivo */
 :root {
-  --bg: #f4f7f5;
-  --surface: #ffffff;
-  --ink: #12241e;
-  --muted: #4d625a;
-  --line: #cfdcd5;
-  --ledger: #dbe8e1;
-  --accent: #1d5a48;
-  --accent-ink: #ffffff;
-  --brass: #9a6f22;
-  --brass-soft: #f4ead6;
-  --late: #b3261e;
-  --late-ink: #ffffff;
-  --due: #c25e00;
-  --due-ink: #ffffff;
+  color-scheme: dark;
+  --bg: #0f1a16;
+  --surface: #16241f;
+  --ink: #e4ede8;
+  --muted: #9db2a9;
+  --line: #2a3d36;
+  --ledger: #1a2b25;
+  --accent: #6fc2a6;
+  --accent-ink: #0b1612;
+  --brass: #d9b36a;
+  --brass-soft: #2c2616;
+  --late: #ff8a80;
+  --late-ink: #2b0705;
+  --due: #ffb35c;
+  --due-ink: #2b1700;
   --display: "Spectral", Georgia, "Times New Roman", serif;
   --body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f1a16; --surface: #16241f; --ink: #e4ede8; --muted: #9db2a9;
-    --line: #2a3d36; --ledger: #1a2b25; --accent: #6fc2a6; --accent-ink: #0b1612;
-    --brass: #d9b36a; --brass-soft: #2c2616; color-scheme: dark;
-    --late: #ff8a80; --late-ink: #2b0705; --due: #ffb35c; --due-ink: #2b1700;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f1a16; --surface: #16241f; --ink: #e4ede8; --muted: #9db2a9;
-  --line: #2a3d36; --ledger: #1a2b25; --accent: #6fc2a6; --accent-ink: #0b1612;
-  --brass: #d9b36a; --brass-soft: #2c2616; color-scheme: dark;
-  --late: #ff8a80; --late-ink: #2b0705; --due: #ffb35c; --due-ink: #2b1700;
 }
 
 * { box-sizing: border-box; }
@@ -127,7 +115,7 @@ p { margin: 0; }
 /* Scadenzario card */
 .ledger-card {
   background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
-  box-shadow: 0 18px 40px -24px rgba(18, 36, 30, 0.35); min-width: 0;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.5); min-width: 0;
 }
 .ledger-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px; padding: 16px 22px; border-bottom: 2px solid var(--ink); }
 .ledger-head .ledger-foot { padding: 0; border: 0; flex: 1 1 auto; text-align: right; }
@@ -240,10 +228,8 @@ textarea { min-height: 120px; resize: vertical; }
 .form-msg { font-size: 0.92rem; padding: 12px 14px; border-radius: 4px; background: var(--ledger); color: var(--ink); }
 .form-msg pre { white-space: pre-wrap; font-family: var(--mono); font-size: 0.82rem; margin: 10px 0 0; }
 button:disabled { opacity: 0.6; cursor: wait; }
-[aria-invalid="true"] { border-color: #b3261e; }
-.err { color: #b3261e; font-size: 0.85rem; }
-:root[data-theme="dark"] .err { color: #f2b8b5; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .err { color: #f2b8b5; } }
+[aria-invalid="true"] { border-color: var(--late); }
+.err { color: var(--late); font-size: 0.85rem; }
 
 footer { border-top: 1px solid var(--line); }
 footer .wrap { padding-block: 32px 40px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }

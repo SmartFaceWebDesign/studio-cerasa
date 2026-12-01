@@ -7,13 +7,12 @@ FORMSPREE = "https://formspree.io/f/mqppqodz"
 src = open("studio-cerasa.html", encoding="utf-8").read()
 src, n = re.subn(r'(<form id="contact-form" action=")[^"]*(")', r'\g<1>' + FORMSPREE + r'\g<2>', src)
 assert n == 1, "modulo contatti non trovato"
-# Sul sito pubblicato il tema dipende solo dal sistema operativo: niente override data-theme
+# Il sito ha un tema scuro fisso; queste regole restano per eventuali override data-theme
 src = re.sub(r':root\[data-theme="dark"\] \{.*?\}\n', '', src, flags=re.S)
 src = src.replace(':root[data-theme="dark"] .err { color: #f2b8b5; }\n', '')
 src = src.replace(':root:not([data-theme="light"]) ', ':root ')
 src = src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', '')
 src = src.replace('<title>Studio Cerasa</title>', '<title>Studio Cerasa · Dott.ssa Valeria Cerasa, Commercialista a Palermo</title>')
-src = src.replace('--mono: "IBM Plex Mono"', 'color-scheme: light dark;\n  --mono: "IBM Plex Mono"', 1)
 src = src.replace('background: color-mix(in srgb, var(--bg) 92%, transparent);', 'background: var(--bg);\n  background: color-mix(in srgb, var(--bg) 92%, transparent);')
 head_end = src.index('</style>') + len('</style>')
 head = '''<!doctype html>
@@ -21,9 +20,8 @@ head = '''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f7f5">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f1a16">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1a16">
 <meta name="description" content="Studio della Dott.ssa Valeria Cerasa, Dottore Commercialista e Revisore Legale a Palermo: dichiarazioni dei redditi, partite IVA, contabilità, consulenza societaria.">
 <script type="application/ld+json">
 {
