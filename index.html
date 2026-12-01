@@ -246,6 +246,8 @@ form { background: var(--surface); border: 1px solid var(--line); border-radius:
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } form { padding: 20px; } }
 label { display: grid; gap: 6px; font-size: 0.85rem; font-weight: 500; }
+.req { color: var(--late); font-weight: 600; }
+.form-note { font-size: 0.8rem; color: var(--muted); }
 input, select, textarea {
   font: 400 1rem var(--body); color: var(--ink); background: var(--bg);
   border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; width: 100%;
@@ -440,12 +442,13 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
         <input type="hidden" id="f-subject" name="_subject" value="Nuova richiesta dal sito – Studio Cerasa">
         <input type="text" id="f-gotcha" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute; left:-9999px">
         <div class="row2">
-          <label for="f-nome">Nome e cognome<input id="f-nome" name="nome" autocomplete="name" required></label>
-          <label for="f-tel">Telefono<input id="f-tel" name="telefono" type="tel" autocomplete="tel"></label>
+          <label for="f-nome"><span>Nome e cognome <span class="req" aria-hidden="true">*</span></span><input id="f-nome" name="nome" autocomplete="name" required></label>
+          <label for="f-tel"><span>Telefono <span class="req" aria-hidden="true">*</span></span><input id="f-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required></label>
         </div>
-        <label for="f-email">Email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
-        <label for="f-tipo">Mi rivolgo allo studio come
-          <select id="f-tipo" name="tipo">
+        <label for="f-email"><span>Email <span class="req" aria-hidden="true">*</span></span><input id="f-email" name="email" type="email" autocomplete="email" required></label>
+        <label for="f-tipo"><span>Mi rivolgo allo studio come <span class="req" aria-hidden="true">*</span></span>
+          <select id="f-tipo" name="tipo" required>
+            <option value="" disabled selected>Scegliete un'opzione</option>
             <option>Privato / famiglia</option>
             <option>Professionista con partita IVA</option>
             <option>Impresa individuale</option>
@@ -453,8 +456,9 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
             <option>Ente o associazione</option>
           </select>
         </label>
-        <label for="f-msg">Di cosa avete bisogno<textarea id="f-msg" name="messaggio" placeholder="Esempio: vorrei aprire una partita IVA in regime forfettario e capire quali contributi dovrò versare."></textarea></label>
-        <label class="consent" for="f-privacy"><input id="f-privacy" name="consenso_privacy" value="sì" type="checkbox" required> Acconsento al trattamento dei dati personali ai sensi del Regolamento UE 2016/679 (GDPR) per essere ricontattato.</label>
+        <label for="f-msg"><span>Di cosa avete bisogno <span class="req" aria-hidden="true">*</span></span><textarea id="f-msg" name="messaggio" required placeholder="Esempio: vorrei aprire una partita IVA in regime forfettario e capire quali contributi dovrò versare."></textarea></label>
+        <label class="consent" for="f-privacy"><input id="f-privacy" name="consenso_privacy" value="sì" type="checkbox" required> <span><span class="req" aria-hidden="true">*</span> Acconsento al trattamento dei dati personali ai sensi del Regolamento UE 2016/679 (GDPR) per essere ricontattato.</span></label>
+        <p class="form-note">Tutti i campi sono obbligatori.</p>
         <p class="err" id="form-err" hidden></p>
         <button class="btn btn-primary" type="submit" style="justify-self:start">Invia la richiesta</button>
         <div class="form-msg" id="form-ok" hidden></div>
@@ -597,9 +601,14 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
     var nome = form.nome.value.trim(), email = form.email.value.trim();
     form.querySelectorAll("[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
     var problems = [];
-    if (!nome) { problems.push("inserite nome e cognome"); form.nome.setAttribute("aria-invalid", "true"); }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { problems.push("inserite un indirizzo email valido"); form.email.setAttribute("aria-invalid", "true"); }
-    if (!document.getElementById("f-privacy").checked) problems.push("accettate l'informativa privacy");
+    var tel = form.telefono.value.trim();
+    var segna = function (campo, msg) { problems.push(msg); campo.setAttribute("aria-invalid", "true"); };
+    if (!nome) segna(form.nome, "inserite nome e cognome");
+    if (!/^\+?[\d\s./-]+$/.test(tel) || tel.replace(/\D/g, "").length < 8) segna(form.telefono, "inserite un numero di telefono valido");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) segna(form.email, "inserite un indirizzo email valido");
+    if (!form.tipo.value) segna(form.tipo, "indicate come vi rivolgete allo studio");
+    if (!form.messaggio.value.trim()) segna(form.messaggio, "descrivete di cosa avete bisogno");
+    if (!document.getElementById("f-privacy").checked) segna(document.getElementById("f-privacy"), "accettate l'informativa privacy");
     if (problems.length) { err.textContent = "Per continuare " + problems.join(", ") + "."; err.hidden = false; ok.hidden = true; return; }
     err.hidden = true; ok.hidden = true;
     btn.disabled = true; btn.textContent = "Invio in corso…";

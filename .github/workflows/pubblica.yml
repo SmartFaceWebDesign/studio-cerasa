@@ -53,6 +53,7 @@ jobs:
           resp=$(curl -s -w '\n%{http_code}' -X POST "${{ needs.controlla.outputs.formspree }}" \
             -H 'Accept: application/json' \
             --form-string 'nome=Prova automatica' \
+            --form-string 'telefono=091 000 0000' \
             --form-string 'email=prova@example.com' \
             --form-string 'tipo=Privato / famiglia' \
             --form-string 'messaggio=Richiesta di prova inviata dal workflow GitHub per verificare il modulo contatti.' \
