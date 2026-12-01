@@ -119,7 +119,7 @@ p { margin: 0; }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
 .btn-primary:hover { filter: brightness(1.08); }
 .btn-ghost { background: var(--surface); color: var(--accent); }
-.credentials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
+.credentials { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-block: 16px; border-block: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
 .credentials > div { min-width: 0; }
 @media (max-width: 520px) { .credentials { gap: 12px; font-size: 0.8rem; } .actions .btn { flex: 1 1 auto; justify-content: center; } }
 .credentials strong { display: block; color: var(--ink); font-weight: 600; }
@@ -274,14 +274,14 @@ footer b { color: var(--ink); font-family: var(--display); font-size: 1.05rem; f
       </div>
       <div class="hero-side">
         <p class="lead">Consulenza fiscale, contabilità e assistenza societaria per professionisti, famiglie e piccole imprese. Un unico riferimento che conosce la vostra situazione e risponde in modo chiaro.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="#contatti">Prenota un primo colloquio</a>
-          <a class="btn btn-ghost" href="#servizi">Vedi i servizi</a>
-        </div>
         <div class="credentials">
           <div><strong>ODCEC Palermo</strong>Albo n. 843/A</div>
           <div><strong>Revisore Legale</strong>MEF n. 100154</div>
           <div><strong>Primo colloquio</strong>Gratuito, 30 minuti</div>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="#contatti">Prenota un primo colloquio</a>
+          <a class="btn btn-ghost" href="#servizi">Vedi i servizi</a>
         </div>
       </div>
       </div>
