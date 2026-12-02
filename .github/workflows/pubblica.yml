@@ -1,17 +1,12 @@
-# Controlla il sito a ogni modifica: index.html aggiornato e modulo collegato a Formspree.
-# La pubblicazione la fa GitHub Pages dal ramo main.
-# Da Actions › "Controlla il sito" › Run workflow si può inviare una richiesta di prova a Formspree.
+# Controlla il sito a ogni modifica: index.html aggiornato e modulo contatti pronto per i moduli Netlify.
+# La pubblicazione la fa Netlify dal ramo main.
 name: Controlla il sito
 
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
-    inputs:
-      prova_modulo:
-        description: "Invia una richiesta di prova a Formspree (arriva come email allo studio)"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -19,8 +14,6 @@ permissions:
 jobs:
   controlla:
     runs-on: ubuntu-latest
-    outputs:
-      formspree: ${{ steps.endpoint.outputs.url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -29,36 +22,8 @@ jobs:
           python3 build.py
           git diff --exit-code index.html || { echo "::error::index.html non è aggiornato: eseguire python3 build.py e salvare il risultato"; exit 1; }
 
-      - name: Verifica che il modulo punti a Formspree
-        id: endpoint
+      - name: Verifica che il modulo usi i moduli Netlify
         run: |
-          url=$(python3 -c 'import re; print(re.search(r"FORMSPREE = \"([^\"]+)\"", open("build.py").read()).group(1))')
-          echo "Endpoint: $url"
-          grep -q "<form id=\"contact-form\" action=\"$url\"" index.html || { echo "::error::Il modulo non punta a $url"; exit 1; }
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-
-      - name: Verifica che il modulo Formspree esista
-        run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' "${{ steps.endpoint.outputs.url }}")
-          echo "Risposta di Formspree: $code"
-          if [ "$code" = "404" ]; then echo "::error::Formspree non trova il modulo"; exit 1; fi
-
-  prova-modulo:
-    if: github.event_name == 'workflow_dispatch' && inputs.prova_modulo
-    needs: controlla
-    runs-on: ubuntu-latest
-    steps:
-      - name: Invia una richiesta di prova
-        run: |
-          resp=$(curl -s -w '\n%{http_code}' -X POST "${{ needs.controlla.outputs.formspree }}" \
-            -H 'Accept: application/json' \
-            --form-string 'nome=Prova automatica' \
-            --form-string 'telefono=091 000 0000' \
-            --form-string 'email=prova@example.com' \
-            --form-string 'tipo=Privato / famiglia' \
-            --form-string 'messaggio=Richiesta di prova inviata dal workflow GitHub per verificare il modulo contatti.' \
-            --form-string 'consenso_privacy=sì' \
-            --form-string '_subject=[PROVA] Modulo contatti Studio Valeria Cerasa')
-          code=$(echo "$resp" | tail -n1); body=$(echo "$resp" | sed '$d')
-          echo "HTTP $code"; echo "$body"
-          [ "$code" = "200" ] || { echo "::error::Formspree ha rifiutato la richiesta di prova"; exit 1; }
+          grep -q '<form id="contact-form" name="contatti" method="POST" data-netlify="true" netlify-honeypot="bot-field"' index.html \
+            || { echo "::error::Il modulo contatti non è configurato per i moduli Netlify"; exit 1; }
+          if grep -qi 'formspree' index.html; then echo "::error::index.html contiene ancora riferimenti a Formspree"; exit 1; fi

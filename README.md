@@ -8,14 +8,14 @@ Sito dello studio della Dott.ssa Valeria Cerasa, Dottore Commercialista e Reviso
 
 ## Modulo contatti
 
-Il modulo invia le richieste a Formspree (`https://formspree.io/f/mqppqodz`). L'indirizzo è impostato in un solo punto, la costante `FORMSPREE` in `build.py`.
+Il modulo usa i **moduli Netlify** (`name="contatti"`, `data-netlify="true"`), con campo anti-bot `bot-field` e filtro antispam di Netlify.
+Le richieste si leggono nel pannello Netlify → Forms; la notifica email si imposta in Forms → Submission notifications.
+Il campo `email` del modulo fa sì che premendo "Rispondi" si scriva direttamente a chi ha compilato il modulo.
 
 ## Pubblicazione
 
-Il sito è pubblicato da GitHub Pages dal ramo `main` (cartella principale): https://smartfacewebdesign.github.io/studio-cerasa/
+Il sito è pubblicato da **Netlify**, collegato a questo repository: ogni modifica sul ramo `main` viene pubblicata in automatico, e ogni pull request riceve un'anteprima gratuita.
 
 Dopo ogni modifica a `studio-cerasa.html` eseguire `python3 build.py` e salvare anche `index.html`.
 
-Il workflow `.github/workflows/pubblica.yml` (*Controlla il sito*) parte a ogni modifica su `main` e verifica che `index.html` sia aggiornato e che il modulo punti all'indirizzo Formspree riconosciuto da Formspree.
-
-Per provare il modulo: **Actions › Controlla il sito › Run workflow**, spuntando *Invia una richiesta di prova*. Allo studio arriva un'email con oggetto `[PROVA] Modulo contatti Studio Valeria Cerasa`.
+Il workflow `.github/workflows/pubblica.yml` (*Controlla il sito*) verifica a ogni modifica che `index.html` sia aggiornato e che il modulo sia configurato per i moduli Netlify.

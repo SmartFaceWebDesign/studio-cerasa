@@ -1,12 +1,9 @@
 # Crea index.html per l'hosting a partire da studio-cerasa.html (la versione dell'anteprima Claude)
 import re, sys
 
-# Indirizzo del modulo contatti su Formspree: cambiarlo solo qui
-FORMSPREE = "https://formspree.io/f/mqppqodz"
-
 src = open("studio-cerasa.html", encoding="utf-8").read()
-src, n = re.subn(r'(<form id="contact-form" action=")[^"]*(")', r'\g<1>' + FORMSPREE + r'\g<2>', src)
-assert n == 1, "modulo contatti non trovato"
+# Il modulo contatti usa i moduli Netlify: deve restare uno solo e con data-netlify
+assert src.count('<form id="contact-form" name="contatti" method="POST" data-netlify="true"') == 1, "modulo contatti Netlify non trovato"
 # Il sito ha un tema scuro fisso; queste regole restano per eventuali override data-theme
 src = re.sub(r':root\[data-theme="dark"\] \{.*?\}\n', '', src, flags=re.S)
 src = src.replace(':root[data-theme="dark"] .err { color: #f2b8b5; }\n', '')
